@@ -1,6 +1,7 @@
 import { Box, Button, CircularProgress, Typography } from '@material-ui/core';
 import { Alert } from '@material-ui/lab';
 import React, { useContext, useEffect } from 'react';
+import clsx from 'clsx';
 import { createOrder } from '../actions';
 import Logo from '../components/Logo';
 import { Store } from '../Store';
@@ -14,13 +15,13 @@ export default function CompleteOrderScreen(props) {
 
   useEffect(() => {
     if (order.orderItems.length > 0) {
-      createOrder(dispatch, order);  // Menyebutkan dispatch di sini
+      createOrder(dispatch, order);  
     }
-  }, [order, dispatch]);  // Menambahkan dispatch sebagai dependensi
+  }, [order, dispatch]);  
 
   return (
-    <Box className={[styles.root, styles.choose]}>
-      <Box className={[styles.main, styles.center]}>
+    <Box className={clsx(styles.root, styles.choose)}>
+      <Box className={clsx(styles.main, styles.center)}>
         <Box>
           <Logo large></Logo>
           {loading ? (
@@ -57,7 +58,7 @@ export default function CompleteOrderScreen(props) {
           )}
         </Box>
       </Box>
-      <Box className={[styles.center, styles.space]}>
+      <Box className={clsx(styles.center, styles.space)}>
         <Button
           onClick={() => props.history.push('/')}
           variant="contained"

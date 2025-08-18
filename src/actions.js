@@ -1,4 +1,5 @@
 import Axios from 'axios';
+import API_BASE_URL from './config';
 import {
   ORDER_SET_TYPE,
   CATEGORY_LIST_REQUEST,
@@ -33,7 +34,7 @@ export const setOrderType = (dispatch, orderType) => {
 export const listCategories = async (dispatch) => {
   dispatch({ type: CATEGORY_LIST_REQUEST });
   try {
-    const { data } = await Axios.get('/api/categories');
+    const { data } = await Axios.get(`${API_BASE_URL}/api/categories`);
     return dispatch({
       type: CATEGORY_LIST_SUCCESS,
       payload: data,
@@ -49,7 +50,7 @@ export const listCategories = async (dispatch) => {
 export const listProducts = async (dispatch, categoryName = '') => {
   dispatch({ type: PRODUCT_LIST_REQUEST });
   try {
-    const { data } = await Axios.get(`/api/products?category=${categoryName}`);
+    const { data } = await Axios.get(`${API_BASE_URL}/api/products?category=${categoryName}`);
     return dispatch({
       type: PRODUCT_LIST_SUCCESS,
       payload: data,
@@ -92,7 +93,7 @@ export const setPaymentType = async (dispatch, paymentType) => {
 export const createOrder = async (dispatch, order) => {
   dispatch({ type: ORDER_CREATE_REQUEST });
   try {
-    const { data } = await Axios.post('/api/orders', order);
+    const { data } = await Axios.post(`${API_BASE_URL}/api/orders`, order);
     dispatch({
       type: ORDER_CREATE_SUCCESS,
       payload: data,
@@ -112,7 +113,7 @@ export const listOrders = async (dispatch) => {
   dispatch({ type: SCREEN_SET_WIDTH });
   dispatch({ type: ORDER_LIST_REQUEST });
   try {
-    const { data } = await Axios.get(`/api/orders`);
+    const { data } = await Axios.get(`${API_BASE_URL}/api/orders`);
     return dispatch({
       type: ORDER_LIST_SUCCESS,
       payload: data,
@@ -129,7 +130,7 @@ export const listQueue = async (dispatch) => {
   dispatch({ type: SCREEN_SET_WIDTH });
   dispatch({ type: ORDER_QUEUE_LIST_REQUEST });
   try {
-    const { data } = await Axios.get(`/api/orders/queue`);
+    const { data } = await Axios.get(`${API_BASE_URL}/api/orders/queue`);
     return dispatch({
       type: ORDER_QUEUE_LIST_SUCCESS,
       payload: data,

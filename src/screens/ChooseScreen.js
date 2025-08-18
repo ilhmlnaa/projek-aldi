@@ -38,10 +38,10 @@ export default function ChooseScreen(props) {
           </Typography>
           <Box className={styles.cards}>
             <Card className={clsx(styles.card, styles.space)}>
-              <CardActionArea onClick={() => chooseHandler('Eat in')}>
+              <CardActionArea onClick={() => chooseHandler('Enjoy here')}>
                 <CardMedia
                   component="img"
-                  alt="Eat in"
+                  alt="Enjoy here"
                   image="/images/eatin.png"
                   className={styles.media}
                 />
@@ -58,10 +58,10 @@ export default function ChooseScreen(props) {
               </CardActionArea>
             </Card>
             <Card className={clsx(styles.card, styles.space)}>
-              <CardActionArea onClick={() => chooseHandler('Take out')}>
+              <CardActionArea onClick={() => chooseHandler('Grab & Go')}>
                 <CardMedia
                   component="img"
-                  alt="Take out"
+                  alt="Grab & Go"
                   image="/images/takeout.png"
                   className={styles.media}
                 />

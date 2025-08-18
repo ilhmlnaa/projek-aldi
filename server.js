@@ -2,14 +2,67 @@ const express = require('express');
 const path = require('path');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
+const multer = require('multer');
+const fs = require('fs');
 const data = require('./data');
+const cors = require('cors');
+
+// Load environment variables
+dotenv.config();
 
 const app = express();
+
+// CORS middleware - allow all origins for now, configure as needed
+app.use(cors({
+  origin: process.env.NODE_ENV === 'production' 
+    ? ['https://your-frontend-domain.vercel.app'] // Update with your frontend URL
+    : ['http://localhost:3000', 'http://127.0.0.1:3000']
+}));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Ensure upload directory exists
+const uploadDir = path.join(__dirname, 'public/images/products');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+// Configure multer for file upload
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, uploadDir);
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({ 
+  storage: storage,
+  fileFilter: function (req, file, cb) {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed'), false);
+    }
+  },
+  limits: {
+    fileSize: 5 * 1024 * 1024 // 5MB limit
+  }
+});
+
 dotenv.config();
+
+// Health check endpoint for Render
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ 
+    status: 'OK', 
+    message: 'Server is running',
+    timestamp: new Date().toISOString()
+  });
+});
 
 mongoose.connect(process.env.MONGODB_URI, {
   useNewUrlParser: true,
@@ -44,6 +97,22 @@ app.post('/api/products', async (req, res) => {
   const newProduct = new Product(req.body);
   const savedProduct = await newProduct.save();
   res.send(savedProduct);
+});
+
+// Upload image endpoint
+app.post('/api/upload', upload.single('image'), (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).send({ message: 'No file uploaded' });
+    }
+    const imagePath = `/images/products/${req.file.filename}`;
+    res.send({ 
+      message: 'File uploaded successfully',
+      imagePath: imagePath
+    });
+  } catch (error) {
+    res.status(500).send({ message: 'Upload failed', error: error.message });
+  }
 });
 
 // Hapus produk

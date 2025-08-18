@@ -43,7 +43,6 @@ export default function PaymentScreen(props) {
           Complete Order
         </Button>
       </Box>
-      {/* Tambahkan dialog QRIS di bawah ini */}
       <Dialog open={openQris} onClose={() => setOpenQris(false)} maxWidth="sm" fullWidth>
         <DialogTitle className={styles.center}>Scan QRIS untuk Membayar</DialogTitle>
         <Box display="flex" justifyContent="center" alignItems="center" p={2}>

@@ -17,7 +17,6 @@ html, body, #root {
   width: 100%;
   margin: 0;
   padding: 0;
-  display: flex; /* Tambahkan flex untuk tata letak */
+  display: flex; 
   flex-direction: column;
-  overflow: hidden; /* Hilangkan scroll yang tidak diinginkan */
 }

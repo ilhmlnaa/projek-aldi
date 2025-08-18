@@ -11,6 +11,7 @@ import {
   Typography,
 } from '@material-ui/core';
 import React, { useContext, useState } from 'react';
+import clsx from 'clsx';
 import AddIcon from '@material-ui/icons/Add';
 import RemoveIcon from '@material-ui/icons/Remove';
 import { addToOrder, removeFromOrder } from '../actions';
@@ -52,8 +53,8 @@ export default function ReviewScreen(props) {
 
   const styles = useStyles();
   return (
-    <Box className={[styles.root]}>
-      <Box className={[styles.main, styles.choose, styles.center]}>
+    <Box className={clsx(styles.root)}>
+      <Box className={clsx(styles.main, styles.choose, styles.center)}>
         <Dialog
           maxWidth="sm"
           fullWidth={true}
@@ -63,7 +64,7 @@ export default function ReviewScreen(props) {
           <DialogTitle className={styles.center}>
             Add {product.name}
           </DialogTitle>
-          <Box className={[styles.row, styles.center]}>
+          <Box className={clsx(styles.row, styles.center)}>
             <Button
               variant="contained"
               color="primary"
@@ -94,7 +95,7 @@ export default function ReviewScreen(props) {
               <AddIcon />
             </Button>
           </Box>
-          <Box className={[styles.row, styles.around]}>
+          <Box className={clsx(styles.row, styles.around)}>
             <Button
               onClick={cancelOrRemoveFromOrder}
               variant="contained"
@@ -118,7 +119,7 @@ export default function ReviewScreen(props) {
             </Button>
           </Box>
         </Dialog>
-        <Box className={[styles.center, styles.column]}>
+        <Box className={clsx(styles.center, styles.column)}>
           <Logo large></Logo>
           <Typography
             gutterBottom
@@ -138,7 +139,7 @@ export default function ReviewScreen(props) {
               >
                 <CardActionArea>
                   <CardContent>
-                    <Box className={[styles.row, styles.between]}>
+                    <Box className={clsx(styles.row, styles.between)}>
                       <Typography
                         gutterBottom
                         variant="body2"
@@ -149,7 +150,7 @@ export default function ReviewScreen(props) {
                       </Typography>
                       <Button variant="contained">Edit</Button>
                     </Box>
-                    <Box className={[styles.row, styles.between]}>
+                    <Box className={clsx(styles.row, styles.between)}>
                       <Typography
                         variant="body2"
                         color="textSecondary"
@@ -174,11 +175,11 @@ export default function ReviewScreen(props) {
       </Box>
       <Box>
         <Box>
-          <Box className={[styles.bordered, styles.space]}>
-            My Order - {orderType === 'takeout' ? 'Take out' : 'Eat in'} | Tax:
+          <Box className={clsx(styles.bordered, styles.space)}>
+            My Order - {orderType === 'Grab & Go' ? 'Grab & Go' : 'Enjoy here'} | Tax:
             Rp {taxPrice.toLocaleString('id-ID')} | Total: Rp {totalPrice.toLocaleString('id-ID')} | Items: {itemsCount}
           </Box>
-          <Box className={[styles.row, styles.around]}>
+          <Box className={clsx(styles.row, styles.around)}>
             <Button
               onClick={() => {
                 props.history.push(`/order`);

@@ -7,8 +7,8 @@ import {
 } from '@material-ui/core';
 import { useContext } from 'react';
 import { BrowserRouter, Route } from 'react-router-dom';
+import AdminDashboardScreen from './screens/AdminDashboardScreen';
 import AdminScreen from './screens/AdminScreen';
-import AdminProductsScreen from './screens/AdminProductsScreen';
 import ChooseScreen from './screens/ChooseScreen';
 import CompleteOrderScreen from './screens/CompleteOrderScreen';
 import HomeScreen from './screens/HomeScreen';
@@ -62,7 +62,7 @@ function App() {
             <Route path="/payment" component={PaymentScreen} exact />
             <Route path="/complete" component={CompleteOrderScreen} exact />
             <Route path="/admin" component={AdminScreen} exact />
-            <Route path="/admin/products" component={AdminProductsScreen} exact/>
+            <Route path="/admin/dashboard" component={AdminDashboardScreen} />
             <Route path="/queue" component={QueueScreen} exact />
           </Paper>
         </Container>

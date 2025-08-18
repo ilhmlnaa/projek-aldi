@@ -15,7 +15,7 @@ import React, { useContext, useEffect } from 'react';
 import { listQueue } from '../actions';
 
 export default function QueueScreen() {
-  const styles = useStyles();
+  const classes = useStyles();
 
   const { state, dispatch } = useContext(Store);
 
@@ -26,41 +26,39 @@ export default function QueueScreen() {
   }, [dispatch]);
 
   return (
-    <Box className={[styles.root]}>
-      <Box className={[styles.main]}>
-        {loading ? (
-          <CircularProgress />
-        ) : error ? (
-          <Alert severity="error">{error}</Alert>
-        ) : (
-          <Grid container spacing={2}>
-            <Grid item md={6}>
-              <Paper>
-                <Typography variant="h2">In Progress</Typography>
-                <List>
-                  {queue.inProgressOrders.map((order) => (
-                    <ListItem key={order.number}>
-                      <Typography variant="h2">{order.number}</Typography>
-                    </ListItem>
-                  ))}
-                </List>
-              </Paper>
-            </Grid>
-            <Grid item md={6}>
-              <Paper>
-                <Typography variant="h2">Now Serving</Typography>
-                <List>
-                  {queue.servingOrders.map((order) => (
-                    <ListItem key={order.number}>
-                      <Typography variant="h2">{order.number}</Typography>
-                    </ListItem>
-                  ))}
-                </List>
-              </Paper>
-            </Grid>
+    <Box className={classes.adminContent}>
+      {loading ? (
+        <CircularProgress />
+      ) : error ? (
+        <Alert severity="error">{error}</Alert>
+      ) : (
+        <Grid container spacing={2}>
+          <Grid item md={6}>
+            <Paper style={{ maxHeight: '70vh', overflow: 'auto' }}>
+              <Typography variant="h2" style={{ padding: '16px' }}>In Progress</Typography>
+              <List>
+                {queue.inProgressOrders.map((order) => (
+                  <ListItem key={order.number}>
+                    <Typography variant="h2">{order.number}</Typography>
+                  </ListItem>
+                ))}
+              </List>
+            </Paper>
           </Grid>
-        )}
-      </Box>
+          <Grid item md={6}>
+            <Paper style={{ maxHeight: '70vh', overflow: 'auto' }}>
+              <Typography variant="h2" style={{ padding: '16px' }}>Now Serving</Typography>
+              <List>
+                {queue.servingOrders.map((order) => (
+                  <ListItem key={order.number}>
+                    <Typography variant="h2">{order.number}</Typography>
+                  </ListItem>
+                ))}
+              </List>
+            </Paper>
+          </Grid>
+        </Grid>
+      )}
     </Box>
   );
 }

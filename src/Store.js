@@ -31,9 +31,9 @@ const initialState = {
   productList: { loading: true },
   queueList: { loading: true },
   order: {
-    orderType: 'Eat in',
+    orderType: 'Enjoy here',
     orderItems: [],
-    paymentType: 'Pay here',
+    paymentType: 'QRIS',
     taxPrice: 0,
     totalPrice: 0,
   },

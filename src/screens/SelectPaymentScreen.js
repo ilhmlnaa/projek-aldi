@@ -7,6 +7,7 @@ import {
   Typography,
 } from '@material-ui/core';
 import React, { useContext } from 'react';
+import clsx from 'clsx';
 import { useStyles } from '../styles';
 import Logo from '../components/Logo';
 import { setPaymentType } from '../actions';
@@ -17,15 +18,15 @@ export default function SelectPaymentScreen(props) {
   const styles = useStyles();
   const selectHandler = (paymentType) => {
     setPaymentType(dispatch, paymentType);
-    if (paymentType === 'Pay here') {
+    if (paymentType === 'QRIS') {
       props.history.push('/payment');
     } else {
       props.history.push('/complete');
     }
   };
   return (
-    <Box className={[styles.root, styles.choose]}>
-      <Box className={[styles.main, styles.center]}>
+    <Box className={clsx(styles.root, styles.choose)}>
+      <Box className={clsx(styles.main, styles.center)}>
         <Logo large></Logo>
         <Typography
           className={styles.center}
@@ -37,11 +38,11 @@ export default function SelectPaymentScreen(props) {
         </Typography>
       </Box>
       <Box className={styles.cards}>
-        <Card className={[styles.card, styles.space]}>
-          <CardActionArea onClick={() => selectHandler('Pay here')}>
+        <Card className={clsx(styles.card, styles.space)}>
+          <CardActionArea onClick={() => selectHandler('QRIS')}>
             <CardMedia
               component="img"
-              alt="Pay here"
+              alt="QRIS"
               image="/images/payhere.png"
               className={styles.media}
             />
@@ -57,7 +58,7 @@ export default function SelectPaymentScreen(props) {
             </CardContent>
           </CardActionArea>
         </Card>
-        <Card className={[styles.card, styles.space]}>
+        <Card className={clsx(styles.card, styles.space)}>
           <CardActionArea onClick={() => selectHandler('At counter')}>
             <CardMedia
               component="img"

@@ -78,4 +78,25 @@ export const useStyles = makeStyles((theme) => ({
     justifyContent: 'space-between',
   },
   column: { flexDirection: 'column' },
+  // Admin-specific styles for proper scrolling
+  adminRoot: {
+    height: '100vh',
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'hidden',
+  },
+  adminContent: {
+    flex: 1,
+    overflow: 'auto',
+    padding: theme.spacing(2),
+  },
+  adminForm: {
+    marginBottom: theme.spacing(3),
+    padding: theme.spacing(2),
+    backgroundColor: '#f5f5f5',
+    borderRadius: theme.spacing(1),
+  },
+  adminTable: {
+    minHeight: 0, // Allow table to shrink
+  },
 }));
