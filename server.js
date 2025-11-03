@@ -81,22 +81,29 @@ const Product = mongoose.model(
     price: Number,
     calorie: Number,
     category: String,
+    temperature: String, // Tambahkan field temperature
     stock: { type: Number, default: 100 }, // Tambahkan field stok
   })
 );
 
 app.get('/api/products/seed', async (req, res) => {
-  await Product.deleteMany({});
-  // Insert produk langsung dari data.js yang sudah punya field stock
-  const products = await Product.insertMany(data.products);
-  res.send({ products });
+  try {
+    await Product.deleteMany({});
+    const products = await Product.insertMany(data.products);
+    res.send({ message: 'Products seeded successfully', count: products.length });
+  } catch (error) {
+    res.status(500).send({ error: error.message });
+  }
 });
 
-
 app.get("/api/products", async (req, res) => {
-  const { category } = req.query;
-  const products = await Product.find(category ? { category } : {});
-  res.send(products);
+  try {
+    const { category } = req.query;
+    const products = await Product.find(category ? { category } : {});
+    res.send(products);
+  } catch (error) {
+    res.status(500).send({ error: error.message });
+  }
 });
 
 app.post("/api/products", async (req, res) => {

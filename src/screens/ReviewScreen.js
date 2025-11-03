@@ -2,7 +2,6 @@ import {
   Box,
   Button,
   Card,
-  CardActionArea,
   CardContent,
   Dialog,
   DialogTitle,
@@ -32,24 +31,59 @@ export default function ReviewScreen(props) {
   const [quantity, setQuantity] = useState(1);
   const [isOpen, setIsOpen] = useState(false);
   const [product, setProduct] = useState({});
+  const [selectedTemperature, setSelectedTemperature] = useState('');
   const closeHandler = () => {
     setIsOpen(false);
+    setSelectedTemperature('');
+    setQuantity(1);
   };
+
   const productClickHandler = (p) => {
     setProduct(p);
+    setQuantity(p.quantity || 1);
+    setSelectedTemperature(p.selectedTemperature || '');
     setIsOpen(true);
   };
+
   const addToOrderHandler = () => {
-    // Pastikan _id produk ikut dikirim ke order item
-    addToOrder(dispatch, { ...product, quantity, _id: product._id });
+    const orderItem = { 
+      ...product, 
+      quantity, 
+      _id: product._id,
+      selectedTemperature: selectedTemperature || product.selectedTemperature
+    };
+    addToOrder(dispatch, orderItem);
     setIsOpen(false);
+    setSelectedTemperature('');
+    setQuantity(1);
   };
+
   const cancelOrRemoveFromOrder = () => {
     removeFromOrder(dispatch, product);
     setIsOpen(false);
+    setSelectedTemperature('');
+    setQuantity(1);
   };
+
   const procedToCheckoutHandler = () => {
     props.history.push('/select-payment');
+  };
+
+  // Helper function untuk mendapatkan pilihan temperature
+  const getTemperatureOptions = (tempString) => {
+    if (!tempString) return [];
+    if (tempString.includes('/')) {
+      return tempString.split('/').map(t => t.trim());
+    }
+    return [tempString.trim()];
+  };
+
+  // Validasi apakah temperature sudah dipilih
+  const isTemperatureValid = (product) => {
+    if (!product.temperature) return true;
+    const options = getTemperatureOptions(product.temperature);
+    if (options.length === 1) return true;
+    return selectedTemperature && selectedTemperature.length > 0;
   };
 
   const styles = useStyles();
@@ -63,8 +97,31 @@ export default function ReviewScreen(props) {
           onClose={closeHandler}
         >
           <DialogTitle className={styles.center}>
-            Add {product.name}
+            Edit {product.name}
           </DialogTitle>
+          
+          {/* Temperature Selection Component */}
+          {product.temperature && (
+            <Box style={{ padding: '0 24px', marginBottom: 16 }}>
+              <Typography variant="body1" style={{ marginBottom: 8, fontWeight: 'bold' }}>
+                Choose Temperature:
+              </Typography>
+              <Box style={{ display: 'flex', gap: 8 }}>
+                {getTemperatureOptions(product.temperature).map((temp) => (
+                  <Button
+                    key={temp}
+                    variant={selectedTemperature === temp ? "contained" : "outlined"}
+                    color="primary"
+                    onClick={() => setSelectedTemperature(temp)}
+                    style={{ flex: 1 }}
+                  >
+                    {temp}
+                  </Button>
+                ))}
+              </Box>
+            </Box>
+          )}
+
           <Box className={clsx(styles.row, styles.center)}>
             <Button
               variant="contained"
@@ -114,9 +171,10 @@ export default function ReviewScreen(props) {
               variant="contained"
               color="primary"
               size="large"
+              disabled={!isTemperatureValid(product)}
               className={styles.largeButton}
             >
-              ADD To Order
+              {!isTemperatureValid(product) ? 'Select Temperature' : 'Update Order'}
             </Button>
           </Box>
         </Dialog>
@@ -134,41 +192,57 @@ export default function ReviewScreen(props) {
         <Grid container>
           {orderItems.map((orderItem) => (
             <Grid item md={12} key={orderItem.name}>
-              <Card
-                className={styles.card}
-                onClick={() => productClickHandler(orderItem)}
-              >
-                <CardActionArea>
-                  <CardContent>
-                    <Box className={clsx(styles.row, styles.between)}>
-                      <Typography
-                        gutterBottom
-                        variant="body2"
-                        color="textPrimary"
-                        component="p"
-                      >
-                        {orderItem.name}
-                      </Typography>
-                      <Button variant="contained">Edit</Button>
-                    </Box>
+              <Card className={styles.card}>
+                <CardContent>
+                  <Box className={clsx(styles.row, styles.between)}>
+                    <Typography
+                      gutterBottom
+                      variant="body2"
+                      color="textPrimary"
+                      component="p"
+                    >
+                      {orderItem.name}
+                    </Typography>
+                    <Button 
+                      variant="contained"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        productClickHandler(orderItem);
+                      }}
+                    >
+                      Edit
+                    </Button>
+                  </Box>
+                  <Box className={clsx(styles.row, styles.between)}>
+                    <Typography
+                      variant="body2"
+                      color="textSecondary"
+                      component="p"
+                    >
+                      {orderItem.calorie} Cal
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      color="textPrimary"
+                      component="p"
+                    >
+                      {orderItem.quantity} x Rp {orderItem.price.toLocaleString('id-ID')}
+                    </Typography>
+                  </Box>
+                  {/* Selected temperature display */}
+                  {orderItem.selectedTemperature && (
                     <Box className={clsx(styles.row, styles.between)}>
                       <Typography
                         variant="body2"
                         color="textSecondary"
                         component="p"
+                        style={{ fontStyle: 'italic' }}
                       >
-                        {orderItem.calorie} Cal
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        color="textPrimary"
-                        component="p"
-                      >
-                        {orderItem.quantity} x Rp {orderItem.price.toLocaleString('id-ID')}
+                        Temperature: {orderItem.selectedTemperature}
                       </Typography>
                     </Box>
-                  </CardContent>
-                </CardActionArea>
+                  )}
+                </CardContent>
               </Card>
             </Grid>
           ))}

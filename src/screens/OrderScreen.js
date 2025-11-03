@@ -37,6 +37,7 @@ export default function OrderScreen(props) {
   const [quantity, setQuantity] = useState(1);
   const [isOpen, setIsOpen] = useState(false);
   const [product, setProduct] = useState({});
+  const [selectedTemperature, setSelectedTemperature] = useState('');
 
   const { state, dispatch } = useContext(Store);
   const { categories, loading, error } = state.categoryList;
@@ -61,30 +62,94 @@ export default function OrderScreen(props) {
     }
   }, [dispatch, categories, categoryName]);
 
-  const closeHandler = () => setIsOpen(false);
+  const closeHandler = () => {
+    setIsOpen(false);
+    setSelectedTemperature('');
+    setQuantity(1);
+  };
+
   const productClickHandler = (p) => {
     setProduct(p);
+    // Set default temperature jika hanya ada satu pilihan
+    if (p.temperature && !p.temperature.includes('/')) {
+      setSelectedTemperature(p.temperature.trim());
+    } else {
+      setSelectedTemperature('');
+    }
+    setQuantity(1);
     setIsOpen(true);
   };
+
   const addToOrderHandler = () => {
-    // Pastikan _id produk ikut dikirim ke order item
-    addToOrder(dispatch, { ...product, quantity, _id: product._id });
+    const orderItem = { 
+      ...product, 
+      quantity, 
+      _id: product._id,
+      selectedTemperature: selectedTemperature || product.temperature
+    };
+    addToOrder(dispatch, orderItem);
     setIsOpen(false);
+    setSelectedTemperature('');
+    setQuantity(1);
   };
+
   const cancelOrRemoveFromOrder = () => {
     removeFromOrder(dispatch, product);
     setIsOpen(false);
+    setSelectedTemperature('');
+    setQuantity(1);
   };
   const categoryClickHandler = (name) => {
     setCategoryName(name);
     listProducts(dispatch, name);
   };
+
   const previewOrderHandler = () => props.history.push(`/review`);
+
+  // Helper function untuk mendapatkan pilihan temperature
+  const getTemperatureOptions = (tempString) => {
+    if (!tempString) return [];
+    if (tempString.includes('/')) {
+      return tempString.split('/').map(t => t.trim());
+    }
+    return [tempString.trim()];
+  };
+
+  // Validasi apakah temperature sudah dipilih
+  const isTemperatureValid = (product) => {
+    if (!product.temperature) return true;
+    const options = getTemperatureOptions(product.temperature);
+    if (options.length === 1) return true;
+    return selectedTemperature && selectedTemperature.length > 0;
+  };
 
   return (
     <Box className={styles.root} style={{ overflowX: 'hidden' }}>
       <Dialog maxWidth="sm" fullWidth open={isOpen} onClose={closeHandler}>
         <DialogTitle className={styles.center}>Add {product.name}</DialogTitle>
+        
+        {/* Temperature Selection Component */}
+        {product.temperature && (
+          <Box style={{ padding: '0 24px', marginBottom: 16 }}>
+            <Typography variant="body1" style={{ marginBottom: 8, fontWeight: 'bold' }}>
+              Choose Temperature:
+            </Typography>
+            <Box style={{ display: 'flex', gap: 8 }}>
+              {getTemperatureOptions(product.temperature).map((temp) => (
+                <Button
+                  key={temp}
+                  variant={selectedTemperature === temp ? "contained" : "outlined"}
+                  color="primary"
+                  onClick={() => setSelectedTemperature(temp)}
+                  style={{ flex: 1 }}
+                >
+                  {temp}
+                </Button>
+              ))}
+            </Box>
+          </Box>
+        )}
+
         {product.stock > 0 ? (
           <>
             <Typography variant="body2" className={styles.center} style={{ marginBottom: 16 }}>
@@ -145,10 +210,12 @@ export default function OrderScreen(props) {
             variant="contained"
             color="primary"
             size="large"
-            disabled={product.stock === 0}
+            disabled={product.stock === 0 || !isTemperatureValid(product)}
             className={styles.largeButton}
           >
-            {product.stock === 0 ? 'Out of Stock' : 'ADD To Order'}
+            {product.stock === 0 ? 'Out of Stock' : 
+             !isTemperatureValid(product) ? 'Select Temperature' : 
+             'ADD To Order'}
           </Button>
         </Box>
       </Dialog>
@@ -235,6 +302,17 @@ export default function OrderScreen(props) {
                             Rp {product.price.toLocaleString('id-ID')}
                           </Typography>
                         </Box>
+                        {/* Temperature availability info */}
+                        {product.temperature && (
+                          <Typography
+                            variant="body2"
+                            color="textSecondary"
+                            component="p"
+                            style={{ marginTop: 4, fontStyle: 'italic' }}
+                          >
+                            Available: {product.temperature}
+                          </Typography>
+                        )}
                         <Typography
                           variant="body2"
                           color={product.stock > 0 ? "textSecondary" : "error"}
